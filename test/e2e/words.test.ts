@@ -365,6 +365,13 @@ describe("word lists", () => {
         await obsidian.waitForPopup((p) => p.items[0] === "mindful");
         await obsidian.press("Enter");
         expect((await obsidian.editor()).textWithCursor).toBe("mindful<|> rest");
+
+        // A following line isn't whitespace after the cursor (#102)
+        await openFreshNote("- <|>\n\n# Heading");
+        await obsidian.type("mindfu");
+        await obsidian.waitForPopup((p) => p.items[0] === "mindful");
+        await obsidian.press("Enter");
+        expect((await obsidian.editor()).textWithCursor).toBe("- mindful <|>\n\n# Heading");
     });
 
     describe("sort order", () => {

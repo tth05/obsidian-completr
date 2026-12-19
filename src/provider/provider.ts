@@ -19,7 +19,7 @@ export interface Suggestion {
     color?: string;
     /** Set if {@link replacement} contains placeholders, in this syntax. */
     snippet?: SnippetSyntax;
-    /** Insert a space after the replacement, unless there already is whitespace after the cursor. */
+    /** Insert a space after the replacement, unless there already is whitespace after the cursor on the same line. */
     appendSpace?: boolean;
     /** [start, end) ranges of {@link displayName} to highlight as matched. */
     matches?: [number, number][];

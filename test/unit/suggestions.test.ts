@@ -125,6 +125,15 @@ describe("insertSuggestion", () => {
         expect(before.state.doc.toString()).toBe("xylem more");
     });
 
+    test("appendSpace adds a space in front of a line break (#102)", () => {
+        const { sources: s } = sources([], { settings: { rankByUsage: false } });
+        for (const rest of ["\n", "\n\n# Heading", "\n indented"]) {
+            const editor = new FakeView("xyl" + rest);
+            insertSuggestion(s, editor.view, suggestion("xylem", "xylem", { appendSpace: true }), 0, 3);
+            expect(editor.textWithCursor).toBe("xylem |" + rest);
+        }
+    });
+
     test("snippets get their placeholders", () => {
         const { sources: s, recorded } = sources([], { settings: { rankByUsage: false } });
         const editor = new FakeView("$\\fr");

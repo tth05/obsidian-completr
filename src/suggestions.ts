@@ -125,7 +125,8 @@ export function insertSuggestion(
     to: number,
 ) {
     let replacement = value.replacement;
-    const appendSpace = !!value.appendSpace && !/^\s/.test(view.state.doc.sliceString(to, to + 1));
+    // A line break after the word doesn't count as whitespace: typing continues on this line
+    const appendSpace = !!value.appendSpace && !/^[^\S\n]/.test(view.state.doc.sliceString(to, to + 1));
     if (appendSpace) replacement += " ";
 
     if (value.snippet) {
