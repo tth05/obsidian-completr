@@ -621,11 +621,12 @@ describe("custom hotkeys", () => {
     test("insert rebound to Tab: Tab and Enter work normally while the popup is closed", async () => {
         await setHotkeys(obsidian, COMMANDS.insert, [{ modifiers: [], key: "Tab" }]);
         try {
-            await openNote(obsidian, "- item<|>");
+            // Since Obsidian 1.15.1, Tab only indents a list item that has another one above it
+            await openNote(obsidian, "- first\n- item<|>");
             await obsidian.press("Tab");
-            await expectText(obsidian, "\t- item<|>");
+            await expectText(obsidian, "- first\n\t- item<|>");
             await obsidian.press("Enter");
-            await expectText(obsidian, "\t- item\n\t- <|>");
+            await expectText(obsidian, "- first\n\t- item\n\t- <|>");
         } finally {
             await resetHotkeys(obsidian, COMMANDS.insert);
         }
