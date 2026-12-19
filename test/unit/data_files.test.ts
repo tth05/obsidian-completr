@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { DebouncedSaver, decodeText, splitLines } from "../../src/data_files.ts";
-import { flushPromises, makeDataFiles, PLUGIN_FOLDER, pluginPath, useFakeTimers } from "./helpers.ts";
+import { expectRejection, flushPromises, makeDataFiles, PLUGIN_FOLDER, pluginPath, useFakeTimers } from "./helpers.ts";
 
 const bytes = (...values: number[]) => new Uint8Array(values).buffer;
 const utf8 = (text: string) => new TextEncoder().encode(text);
@@ -243,7 +243,7 @@ describe("DebouncedSaver", () => {
         const { saver, state } = setup();
         state.fail = true;
         saver.schedule();
-        await expect(saver.flush()).rejects.toThrow("disk full");
+        await expectRejection(saver.flush(), "disk full");
         expect(state.saves).toBe(1);
 
         state.fail = false;
@@ -277,7 +277,7 @@ describe("DebouncedSaver", () => {
         const { saver, state } = setup();
         state.fail = true;
         saver.schedule();
-        await expect(saver.flush()).rejects.toThrow("disk full");
+        await expectRejection(saver.flush(), "disk full");
         expect(timers.pending.size).toBe(0);
 
         state.fail = false;

@@ -2,7 +2,15 @@ import { describe, expect, spyOn, test } from "bun:test";
 import type { TFile, Vault } from "obsidian";
 import { FileScannerProvider, scanWords } from "../../src/provider/scanner_provider.ts";
 import type { CompletrSettings } from "../../src/settings.ts";
-import { flushPromises, makeContext, makeDataFiles, makeSettings, pluginPath, useFakeTimers } from "./helpers.ts";
+import {
+    expectRejection,
+    flushPromises,
+    makeContext,
+    makeDataFiles,
+    makeSettings,
+    pluginPath,
+    useFakeTimers,
+} from "./helpers.ts";
 
 const settings = makeSettings();
 const scan = (text: string, overrides: Partial<CompletrSettings> = {}, excludeOffset?: number) =>
@@ -513,7 +521,7 @@ describe("FileScannerProvider", () => {
             const { provider, adapter } = await setup();
             const { vault, files } = fakeVault({ "a.md": "alpha" });
             adapter.failingWrites.add(WORDS_FILE);
-            await expect(provider.scanFiles(vault, files, settings)).rejects.toThrow("ENOSPC");
+            await expectRejection(provider.scanFiles(vault, files, settings), "ENOSPC");
             expect(provider.wordCount).toBe(1);
 
             adapter.failingWrites.clear();

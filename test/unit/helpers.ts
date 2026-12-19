@@ -1,6 +1,7 @@
 /**
  * Shared fakes for the unit tests.
  */
+import { expect } from "bun:test";
 import { afterAll, afterEach, beforeAll, spyOn } from "bun:test";
 import { type DataAdapter, type EditorPosition, Notice } from "obsidian";
 import { DataFiles } from "../../src/data_files.ts";
@@ -170,4 +171,10 @@ export class FakeTimers {
 /** Lets pending promise callbacks run. */
 export function flushPromises(): Promise<void> {
     return new Promise((resolve) => setImmediate(resolve));
+}
+
+/** Expects a promise to reject with an error containing `message`. */
+export async function expectRejection(promise: Promise<unknown>, message: string) {
+    // Bun's types declare toThrow() as void, but after `rejects` it returns a promise that has to be awaited
+    await (expect(promise).rejects.toThrow(message) as unknown as Promise<void>);
 }

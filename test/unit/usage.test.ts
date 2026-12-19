@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { SuggestionUsage } from "../../src/usage.ts";
-import { flushPromises, makeDataFiles, pluginPath, useFakeTimers } from "./helpers.ts";
+import { expectRejection, flushPromises, makeDataFiles, pluginPath, useFakeTimers } from "./helpers.ts";
 
 const FILE = pluginPath("suggestion_usage.json");
 
@@ -163,7 +163,7 @@ describe("SuggestionUsage", () => {
         const { usage, adapter } = setup();
         usage.record("a");
         adapter.failingWrites.add(FILE);
-        await expect(usage.flush()).rejects.toThrow("ENOSPC");
+        await expectRejection(usage.flush(), "ENOSPC");
         expect(adapter.files.has(FILE)).toBe(false);
 
         adapter.failingWrites.clear();
@@ -175,7 +175,7 @@ describe("SuggestionUsage", () => {
         const { usage, adapter } = setup(JSON.stringify({ a: 5 }));
         await usage.load();
         adapter.failingWrites.add(FILE);
-        await expect(usage.clear()).rejects.toThrow("ENOSPC");
+        await expectRejection(usage.clear(), "ENOSPC");
         expect(usage.size).toBe(0);
     });
 
